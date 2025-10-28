@@ -47,21 +47,15 @@ jobs:
       - name: Generate Android project
         run: npm run build:kit && npm run build:web:ui:release && npx expo prebuild --platform android
 
-      - name: Setup Gradle Cache
-        uses: actions/cache@v4
-        with:
-            path: |
-                ~/.gradle/caches
-                ~/.gradle/wrapper
-            key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties') }}
-            restore-keys: |
-                ${{ runner.os }}-gradle-
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Build using Gradle
         run: |
           export CMAKE_C_COMPILER_LAUNCHER=ccache
           export CMAKE_CXX_COMPILER_LAUNCHER=ccache
-          ./android/gradlew assembleRelease -p ./android -PreactNativeArchitectures=arm64-v8a --build-cache && mv android/app/build/outputs/apk/release/app-release.apk ./rpcsx.apk
+          gradlew assembleRelease -p android -PreactNativeArchitectures=arm64-v8a --build-cache
+          mv android/app/build/outputs/apk/release/app-release.apk ./rpcsx.apk
 
       - name: Upload artifacts
         uses: actions/upload-artifact@main
